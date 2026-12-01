@@ -32,24 +32,6 @@ class GameViewModel(
 
     val bugs = mutableListOf<GameBug>()
 
-    var tiltX = 0f
-    var tiltY = 0f
-
-    var tiltLeft = 0f
-        private set
-
-    var bonusVisible = false
-        private set
-
-    var bonusX = 0f
-        private set
-
-    var bonusY = 0f
-        private set
-
-    var running = false
-        private set
-
     private val _state = MutableLiveData(GameState())
     val state: LiveData<GameState> = _state
 
@@ -64,19 +46,6 @@ class GameViewModel(
     private var settings = gamePreferences.load()
     private var goldRate: Double? = null
 
-    private var score = 0
-    private var misses = 0
-    private var activeRound = false
-
-    private var pausedRemainingMs = 0L
-    private var roundEndAt = 0L
-    private var lastFrameAt = 0L
-    private var lastSpawnAt = 0L
-    private var lastReportedSecond = -1
-
-    private var goldTimer = 0f
-    private var bonusLeft = 0f
-    private var bonusTimer = 0f
 
     fun loadActiveUser() {
         viewModelScope.launch {
@@ -391,6 +360,39 @@ class GameViewModel(
 
         return ((remainingMs + 999L) / 1000L).toInt()
     }
+
+
+    var tiltX = 0f
+    var tiltY = 0f
+
+    var tiltLeft = 0f
+        private set
+
+    var bonusVisible = false
+        private set
+
+    var bonusX = 0f
+        private set
+
+    var bonusY = 0f
+        private set
+
+    var running = false
+        private set
+
+    private var score = 0
+    private var misses = 0
+    private var activeRound = false
+
+    private var pausedRemainingMs = 0L
+    private var roundEndAt = 0L
+    private var lastFrameAt = 0L
+    private var lastSpawnAt = 0L
+    private var lastReportedSecond = -1
+
+    private var goldTimer = 0f
+    private var bonusLeft = 0f
+    private var bonusTimer = 0f
 
     companion object {
         private const val FRAME_DELAY_MS = 16L
