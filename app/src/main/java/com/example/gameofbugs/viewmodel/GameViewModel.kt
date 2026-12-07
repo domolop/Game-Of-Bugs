@@ -5,6 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.gameofbugs.data.DailyActivityRepository
 import com.example.gameofbugs.data.GamePreferences
 import com.example.gameofbugs.data.GameRepository
 import com.example.gameofbugs.data.GoldRepository
@@ -22,12 +23,14 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 class GameViewModel(
     private val gameRepository: GameRepository,
     private val goldRepository: GoldRepository,
-    private val gamePreferences: GamePreferences
+    private val gamePreferences: GamePreferences,
+    private val dailyActivityRepository: DailyActivityRepository
 ) : ViewModel() {
 
     val bugs = mutableListOf<GameBug>()
@@ -41,15 +44,28 @@ class GameViewModel(
     private val _message = MutableLiveData<String?>()
     val message: LiveData<String?> = _message
 
+    private val _multiplierPercent = MutableLiveData(0)
+    val multiplierPercent: LiveData<Int> = _multiplierPercent
+
     private val random = Random(SystemClock.uptimeMillis())
     private var loopJob: Job? = null
     private var settings = gamePreferences.load()
     private var goldRate: Double? = null
+    private var roundMultiplierPercent = 0
+    private var roundUser: UserEntity? = null
 
 
     fun loadActiveUser() {
         viewModelScope.launch {
-            _user.value = gameRepository.loadActiveUser()
+            val activeUser = gameRepository.loadActiveUser()
+            if (activeUser == null) {
+                _multiplierPercent.value = 0
+                _user.value = null
+            } else {
+                val activity = dailyActivityRepository.registerLogin(activeUser.id)
+                _multiplierPercent.value = activity.multiplierPercent
+                _user.value = activeUser
+            }
         }
     }
 
@@ -67,7 +83,9 @@ class GameViewModel(
         stopRound()
 
         settings = gamePreferences.load()
-        score = 0
+        roundUser = _user.value
+        roundMultiplierPercent = _multiplierPercent.value ?: 0
+        earnedPoints = 0
         misses = 0
         goldTimer = 0f
 
@@ -116,20 +134,19 @@ class GameViewModel(
         if (index !in bugs.indices) {
             return
         }
-        score += bugs[index].points
+        earnedPoints += bugs[index].points
         bugs.removeAt(index)
         publishState()
     }
 
     fun miss() {
-        score -= MISS_PENALTY
         misses++
         publishState()
     }
 
     fun takeBonus() {
         bonusVisible = false
-        score += BONUS_POINTS
+        earnedPoints += BONUS_POINTS
         tiltLeft = TILT_SECONDS
         tiltX = 0f
         tiltY = 0f
@@ -298,7 +315,7 @@ class GameViewModel(
     }
 
     private fun finishRound() {
-        val result = GameResult(score = score, misses = misses)
+        val result = GameResult(score = calculateScore(), misses = misses)
 
         stopRound()
         saveResult(result)
@@ -319,7 +336,9 @@ class GameViewModel(
     }
 
     private fun saveResult(result: GameResult) {
-        val player = _user.value
+        val player = roundUser ?: _user.value
+        val savedMultiplier = roundMultiplierPercent
+        roundUser = null
 
         if (player == null) {
             _message.value = "Сначала выберите пользователя"
@@ -327,7 +346,12 @@ class GameViewModel(
         }
 
         viewModelScope.launch {
-            val saved = gameRepository.saveBestRecord(player, result, settings)
+            val saved = gameRepository.saveBestRecord(
+                player,
+                result,
+                settings,
+                savedMultiplier
+            )
             _message.value = if (saved) {
                 "Результат сохранён в рекорды"
             } else {
@@ -336,9 +360,14 @@ class GameViewModel(
         }
     }
 
+    private fun calculateScore(): Int {
+        val multiplier = 1 + roundMultiplierPercent / 100.0
+        return (earnedPoints * multiplier).roundToInt() - misses * MISS_PENALTY
+    }
+
     private fun publishState() {
         _state.value = GameState(
-            score = score,
+            score = calculateScore(),
             misses = misses,
             remainingSeconds = remainingSeconds(),
             running = running,
@@ -380,7 +409,7 @@ class GameViewModel(
     var running = false
         private set
 
-    private var score = 0
+    private var earnedPoints = 0
     private var misses = 0
     private var activeRound = false
 

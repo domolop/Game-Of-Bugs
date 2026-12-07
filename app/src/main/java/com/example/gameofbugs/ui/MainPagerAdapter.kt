@@ -15,6 +15,7 @@ class MainPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activi
             Pages.RULES -> RulesFragment()
             Pages.AUTHORS -> AuthorsFragment()
             Pages.RECORDS -> RecordsFragment()
+            Pages.ACTIVITY -> DailyActivityFragment()
             Pages.SETTINGS -> SettingsFragment()
             else -> GameFragment()
         }

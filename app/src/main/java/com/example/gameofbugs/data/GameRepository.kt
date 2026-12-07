@@ -60,7 +60,12 @@ class GameRepository(
         return gameRecordDao.getAll()
     }
 
-    suspend fun saveBestRecord(user: UserEntity, result: GameResult, settings: GameSettings): Boolean {
+    suspend fun saveBestRecord(
+        user: UserEntity,
+        result: GameResult,
+        settings: GameSettings,
+        multiplierPercent: Int
+    ): Boolean {
         val existing = gameRecordDao.getByUserId(user.id)
 
         val isBetter = when {
@@ -84,6 +89,7 @@ class GameRepository(
             gameSpeed = settings.gameSpeed,
             maxBugs = settings.maxBugs,
             roundDurationSeconds = settings.roundDurationSeconds,
+            multiplierPercent = multiplierPercent,
             finishedAt = result.finishedAt
         )
 

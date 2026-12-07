@@ -26,6 +26,7 @@ class GameFragment : Fragment(R.layout.tab_game) {
         val btnStart = view.findViewById<Button>(R.id.btnStartGame)
         val btnGameMenu = view.findViewById<Button>(R.id.btnGameMenu)
         val tvCurrentUser = view.findViewById<TextView>(R.id.tvCurrentUser)
+        val tvMultiplier = view.findViewById<TextView>(R.id.tvGameMultiplier)
 
         gameView.setGame(game)
 
@@ -49,6 +50,10 @@ class GameFragment : Fragment(R.layout.tab_game) {
                 "Игрок: ${user.displayName}"
             }
             renderStartButton(btnStart)
+        }
+
+        game.multiplierPercent.observe(viewLifecycleOwner) { percent ->
+            tvMultiplier.text = "Множитель очков: +${percent}%"
         }
 
         game.message.observe(viewLifecycleOwner) { text ->
@@ -80,6 +85,7 @@ class GameFragment : Fragment(R.layout.tab_game) {
             popup.menu.add(Menu.NONE, Pages.RULES, Menu.NONE, "Правила")
             popup.menu.add(Menu.NONE, Pages.AUTHORS, Menu.NONE, "Авторы")
             popup.menu.add(Menu.NONE, Pages.RECORDS, Menu.NONE, "Рекорды")
+            popup.menu.add(Menu.NONE, Pages.ACTIVITY, Menu.NONE, "Активность")
             popup.menu.add(Menu.NONE, Pages.SETTINGS, Menu.NONE, "Настройки")
             popup.setOnMenuItemClickListener { item ->
                 (activity as? PageNavigationHost)?.navigateToPage(item.itemId)

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="activity_summary_background">#26364F</color>
+    <color name="activity_visited_background">#244A36</color>
+    <color name="activity_missed_background">#542E32</color>
+    <color name="activity_today_background">#263F63</color>
+    <color name="activity_neutral_background">#34383E</color>
+    <color name="activity_visited_text">#A7E3BA</color>
+    <color name="activity_missed_text">#FFB4B4</color>
+    <color name="activity_today_text">#B9D4FF</color>
+    <color name="activity_neutral_text">#D0D4DA</color>
+    <color name="activity_today_border">#8CB8FF</color>
+</resources>

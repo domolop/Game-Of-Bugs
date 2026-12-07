@@ -2,4 +2,14 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="activity_summary_background">#E8F0FE</color>
+    <color name="activity_visited_background">#DDF3E4</color>
+    <color name="activity_missed_background">#FCE4E4</color>
+    <color name="activity_today_background">#DDEBFF</color>
+    <color name="activity_neutral_background">#F1F3F5</color>
+    <color name="activity_visited_text">#176B3A</color>
+    <color name="activity_missed_text">#A32626</color>
+    <color name="activity_today_text">#174EA6</color>
+    <color name="activity_neutral_text">#6B7280</color>
+    <color name="activity_today_border">#3975D7</color>
 </resources>

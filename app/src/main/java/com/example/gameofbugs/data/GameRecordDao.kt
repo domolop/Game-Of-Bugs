@@ -19,6 +19,7 @@ interface GameRecordDao {
             r.gameSpeed AS gameSpeed,
             r.maxBugs AS maxBugs,
             r.roundDurationSeconds AS roundDurationSeconds,
+            r.multiplierPercent AS multiplierPercent,
             r.finishedAt AS finishedAt
         FROM game_records r
         INNER JOIN users u ON u.id = r.userId

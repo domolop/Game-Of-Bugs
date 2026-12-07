@@ -10,5 +10,6 @@ data class RecordItem(
     val gameSpeed: Int,
     val maxBugs: Int,
     val roundDurationSeconds: Int,
+    val multiplierPercent: Int,
     val finishedAt: Long
 )

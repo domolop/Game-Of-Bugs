@@ -39,6 +39,14 @@
         android:text="Игрок: не выбран"
         android:textStyle="italic" />
 
+    <TextView
+        android:id="@+id/tvGameMultiplier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:text="Множитель очков: +0%"
+        android:textStyle="bold" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

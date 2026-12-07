@@ -39,6 +39,7 @@ class RecordAdapter(
             append(" • Скорость: ${item.gameSpeed}")
             append(" • Жуков: ${item.maxBugs}")
             append(" • Раунд: ${item.roundDurationSeconds} сек.")
+            append(" • Множитель: +${item.multiplierPercent}%")
         }
         view.findViewById<TextView>(R.id.tvRecordDate).text =
             dateFormat.format(Date(item.finishedAt))

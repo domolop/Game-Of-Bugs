@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.gameofbugs.data.DailyActivityRepository
 import com.example.gameofbugs.data.GameRepository
 import com.example.gameofbugs.data.UserEntity
 import com.example.gameofbugs.model.Player
@@ -12,7 +13,8 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class RegistrationViewModel(
-    private val gameRepository: GameRepository
+    private val gameRepository: GameRepository,
+    private val dailyActivityRepository: DailyActivityRepository
 ) : ViewModel() {
 
     private val _users = MutableLiveData<List<UserEntity>>(emptyList())
@@ -91,6 +93,9 @@ class RegistrationViewModel(
         }
 
         gameRepository.setActiveUser(user.id)
+        viewModelScope.launch {
+            dailyActivityRepository.registerLogin(user.id)
+        }
         _activeUser.value = user
         _result.value = "Выбран пользователь: ${user.displayName}"
     }
@@ -126,6 +131,7 @@ class RegistrationViewModel(
 
         viewModelScope.launch {
             val user = gameRepository.saveUser(player, _selectedUser.value?.id)
+            dailyActivityRepository.registerLogin(user.id)
 
             _selectedUser.value = user
             _activeUser.value = user
@@ -152,6 +158,9 @@ class RegistrationViewModel(
         }
 
         gameRepository.setActiveUser(user.id)
+        viewModelScope.launch {
+            dailyActivityRepository.registerLogin(user.id)
+        }
         _activeUser.value = user
         _result.value = "Пользователь активирован: ${user.displayName}"
         _message.value = "Пользователь активирован"

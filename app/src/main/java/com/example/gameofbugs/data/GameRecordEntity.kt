@@ -1,5 +1,6 @@
 package com.example.gameofbugs.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,5 +29,7 @@ data class GameRecordEntity(
     val gameSpeed: Int,
     val maxBugs: Int,
     val roundDurationSeconds: Int,
+    @ColumnInfo(defaultValue = "0")
+    val multiplierPercent: Int = 0,
     val finishedAt: Long
 )
